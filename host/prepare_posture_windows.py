@@ -2,9 +2,9 @@ import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from sensing_config import ROI
 
 STAGES = ['EMPTY', 'SITTING', 'LYING']
-ROI = (-1000, 1000, 600, 2100)
 WINDOW_SECONDS = 2
 
 def load(path):
