@@ -17,3 +17,4 @@ venv/
 *.elf
 *.map
 /results/notebook/
+/firmware/include/WifiCredentials.h
