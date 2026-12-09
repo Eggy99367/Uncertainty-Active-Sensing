@@ -1,0 +1,10 @@
+display_name,state,correct,windows,recall_including_pending,pending
+Always On,EMPTY,42,42,1.0,0
+Always On,SITTING,41,42,0.9761904761904762,0
+Always On,LYING,24,40,0.6,0
+Dynamic original,EMPTY,5,42,0.11904761904761904,6
+Dynamic original,SITTING,27,42,0.6428571428571429,12
+Dynamic original,LYING,1,40,0.025,4
+Dynamic revised,EMPTY,40,42,0.9523809523809523,2
+Dynamic revised,SITTING,31,43,0.7209302325581395,11
+Dynamic revised,LYING,20,40,0.5,5

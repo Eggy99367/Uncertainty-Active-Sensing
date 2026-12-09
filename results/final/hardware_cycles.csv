@@ -1,0 +1,11 @@
+run,cycle,first_frame_ms,third_frame_ms,off_mean_power_w,on_mean_power_w
+Communication-only check,1,915,1093,,
+Communication-only check,2,912,1090,,
+Communication-only check,3,913,1091,,
+Communication-only check,4,913,1090,,
+Communication-only check,5,913,1090,,
+INA226 + relay check,1,1004,1184,0.016040495299145297,0.9610138988235294
+INA226 + relay check,2,913,1089,0.01638578358208955,0.9614351585209003
+INA226 + relay check,3,916,1090,0.016007664893617022,0.9635750892703863
+INA226 + relay check,4,912,1091,0.01602538940677966,0.9621963433760683
+INA226 + relay check,5,915,1090,0.016006996390658175,0.9629453888412017

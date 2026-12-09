@@ -1,0 +1,86 @@
+{
+  "relay_check_20261208_16": [
+    {
+      "cycle": 1,
+      "boot_id": 1926965826,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 915,
+      "third_frame_latency_ms": 1093,
+      "matches_report": true
+    },
+    {
+      "cycle": 2,
+      "boot_id": 1926965826,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 912,
+      "third_frame_latency_ms": 1090,
+      "matches_report": true
+    },
+    {
+      "cycle": 3,
+      "boot_id": 1926965826,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 913,
+      "third_frame_latency_ms": 1091,
+      "matches_report": true
+    },
+    {
+      "cycle": 4,
+      "boot_id": 1926965826,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 913,
+      "third_frame_latency_ms": 1090,
+      "matches_report": true
+    },
+    {
+      "cycle": 5,
+      "boot_id": 1926965826,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 913,
+      "third_frame_latency_ms": 1090,
+      "matches_report": true
+    }
+  ],
+  "relay_ina226_full_check_02": [
+    {
+      "cycle": 1,
+      "boot_id": 1846237770,
+      "complete_frames": 214,
+      "first_frame_latency_ms": 1004,
+      "third_frame_latency_ms": 1184,
+      "matches_report": true
+    },
+    {
+      "cycle": 2,
+      "boot_id": 1846237770,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 913,
+      "third_frame_latency_ms": 1089,
+      "matches_report": true
+    },
+    {
+      "cycle": 3,
+      "boot_id": 1846237770,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 916,
+      "third_frame_latency_ms": 1090,
+      "matches_report": true
+    },
+    {
+      "cycle": 4,
+      "boot_id": 1846237770,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 912,
+      "third_frame_latency_ms": 1091,
+      "matches_report": true
+    },
+    {
+      "cycle": 5,
+      "boot_id": 1846237770,
+      "complete_frames": 215,
+      "first_frame_latency_ms": 915,
+      "third_frame_latency_ms": 1090,
+      "matches_report": true
+    }
+  ]
+}

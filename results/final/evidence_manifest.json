@@ -1,0 +1,200 @@
+{
+  "archive_sha256": "b063f1d79c3e4162269a0e61a1da646272126414e4e943a4c9613e7fbd753015",
+  "inputs": [
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/session.json",
+      "bytes": 3392,
+      "sha256": "3c046865983f3049e09d2fb1350e7868018c3cbd69a7be905e3cd85d7e38b877"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/predictions.csv",
+      "bytes": 37506,
+      "sha256": "a3903f6aa7cc5aee7d5308f4c1f62d0739e10214669b00b3e1dcc44ac804e06e"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/power.csv",
+      "bytes": 2775941,
+      "sha256": "96b66c6758b403bb01ebf1d716cbc71ad24f38585a0e13ad365ddd3416134090"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/phase_events.csv",
+      "bytes": 1107,
+      "sha256": "cc501a577047c343096de400fe0b3b23dcb554f7614e9e8806dc2d84529c3f32"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/annotations.csv",
+      "bytes": 31,
+      "sha256": "56bf3b15445d2f20e0ea4f2455cae8c1796722e81820cb05a6de6ea311fb592d"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/health.csv",
+      "bytes": 8317,
+      "sha256": "46aedb2a2b48be3fc4c73a95e0f83cf15959d88d09842c9181332c9ef746d6ae"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/device_features.csv",
+      "bytes": 45693,
+      "sha256": "90637b8450f58adf0f6f7a43420d5ea61d74f00af10f477969e87f637b6c8bc5"
+    },
+    {
+      "path": "experiment_results/20261208_234756_FUSION_evaluation_ij2ms8tb/device_events.csv",
+      "bytes": 62,
+      "sha256": "955cbdf6a3f644fd804f734567f15deaf4b3924f9534bbbd6be66b11acc27574"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/session.json",
+      "bytes": 3392,
+      "sha256": "4c2c46d7178e96b0b1e7c9702fc3138bbac80bd4cf9d81857e724369a7b9b5b8"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/predictions.csv",
+      "bytes": 36797,
+      "sha256": "82d769ceb269814503d9f5189f548194d31452b1fe396f5c3d55d81ecd440332"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/power.csv",
+      "bytes": 2757143,
+      "sha256": "9d921736072688c8ee37d6dacbc20bed6f690d8c33e96240f9fa77edc1c00240"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/phase_events.csv",
+      "bytes": 1106,
+      "sha256": "e71633f351c6262fa091f82a15dba0d1fc10ae04fa674822a9360ee40a06c7a5"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/annotations.csv",
+      "bytes": 31,
+      "sha256": "56bf3b15445d2f20e0ea4f2455cae8c1796722e81820cb05a6de6ea311fb592d"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/health.csv",
+      "bytes": 8040,
+      "sha256": "056e26515b181e054f96400d6400ba8f6984f11fa2b4b08a0129761ba3fa2ae5"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/device_features.csv",
+      "bytes": 41516,
+      "sha256": "29251801eb24a3cabc5a1057a55acf2e08f39b21522b81122fabb8afc3f6a27a"
+    },
+    {
+      "path": "experiment_results/20261208_235716_DYNAMIC_evaluation_5xe726gs/device_events.csv",
+      "bytes": 3690,
+      "sha256": "3965cfb0ea05c2f58cf630ec6b76441392b1b772ac81162c45f7badf8d68c23c"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/session.json",
+      "bytes": 3790,
+      "sha256": "027819a3925b6af6ee8419ecf7fb24d23e32281d689cc96b17c28ca3f6ba2f95"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/predictions.csv",
+      "bytes": 36650,
+      "sha256": "3894c63b4dd4adf6d7b54d36ff42b2e020c8c7a54bc8b767dabdd61805469d62"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/power.csv",
+      "bytes": 2725751,
+      "sha256": "8a5be440afc607530b967c3a6db39edfcfc11474fb4303700e89001922d612d9"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/phase_events.csv",
+      "bytes": 1107,
+      "sha256": "1015afcddad6b0b2aa6c56658767f4f117e62bd1e6a528918f91437ccf19ebac"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/annotations.csv",
+      "bytes": 31,
+      "sha256": "56bf3b15445d2f20e0ea4f2455cae8c1796722e81820cb05a6de6ea311fb592d"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/health.csv",
+      "bytes": 7901,
+      "sha256": "60c23ae20c53818b59f70fe8189fbc0b3890c3897c71321730d6afcd96f9fe81"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/device_features.csv",
+      "bytes": 42383,
+      "sha256": "3047585b23dd18c73a361f3047d7f3f748678c351f70c8f52a545eee5c43625e"
+    },
+    {
+      "path": "experiment_results/20261209_002002_DYNAMIC_evaluation_qjh_x_lg/device_events.csv",
+      "bytes": 7819,
+      "sha256": "c75a0d45688d05fbc9cc07a0ac2054e0006a8fe560c70515a19eaf19b38537b2"
+    },
+    {
+      "path": "host/results/room_roi300_v1/standalone_metrics.csv",
+      "bytes": 192,
+      "sha256": "549f1095aa50544ffbed7e4e2a27ce3ace8bf1bc11ed84aecc0135837aa8383d"
+    },
+    {
+      "path": "host/results/room_roi300_v1/embedded_config.json",
+      "bytes": 5114,
+      "sha256": "1ca0964257e51776bbafeb6042d62a4129dd5b660a0c0499afde1f39438e2f82"
+    },
+    {
+      "path": "host/results/room_roi300_v1/csi_test_predictions.csv",
+      "bytes": 23530,
+      "sha256": "c1e9210c76f2a85dbd5ddb98c3170e18b5774146b28359e3c04a3c4c53fd17b1"
+    },
+    {
+      "path": "host/results/room_roi300_v1/fusion_test_predictions.csv",
+      "bytes": 23570,
+      "sha256": "3b7b2b323222ae820305f555cdd110988147448e2fdd2600c96d9c17c561fd01"
+    },
+    {
+      "path": "host/results/room_roi300_v1/threshold_curve_validation.csv",
+      "bytes": 15468,
+      "sha256": "7701457e470127f6c60826c0e69aa2a78e69dd4af5b267ce1e4dba9a0d0b1a61"
+    },
+    {
+      "path": "host/results/room_roi300_v1/dynamic_policy_evaluation.csv",
+      "bytes": 953,
+      "sha256": "babbc1580fb982c538edb079b6154acb60ef5b71aba53dcf42833e99481e6729"
+    },
+    {
+      "path": "host/features/room_roi300_v1/windows_2s.csv",
+      "bytes": 808634,
+      "sha256": "e243625f76b5b298be5f9c3c3d6a5727a653b7ff91531951dd50c7a25d473b4e"
+    },
+    {
+      "path": "host/results/model_comparison.csv",
+      "bytes": 137,
+      "sha256": "19346401c8998a348a5594221b5fc40c7d1d3121457dfe570655f6f7c1e53952"
+    },
+    {
+      "path": "host/results/cv_predictions.csv",
+      "bytes": 36138,
+      "sha256": "7ecb28061973d7e1ce0071146fef4b325b940ea4e4f9ed0c125590ff240964a1"
+    },
+    {
+      "path": "experiment_results/20261107_184326/csi_features.csv",
+      "bytes": 1357488,
+      "sha256": "3ae17465ac56ad9bcd7c2d9aa49c0250d25e6c8811f1bf4b2deb6321443ed57b"
+    },
+    {
+      "path": "experiment_results/20261107_184326/radar_targets.csv",
+      "bytes": 3548587,
+      "sha256": "ef9c4d75ae6be2fc66cd961e1e976e304a6d99213bb8281a0b5f3ba6258bf59d"
+    },
+    {
+      "path": "experiment_results/relay_check_20261208_16/hardware_check.json",
+      "bytes": 2883,
+      "sha256": "e2f82abf84fa78bf16f4bbdf83b3d9c33f2ad0dfc3d3b5f07d9651111306e367"
+    },
+    {
+      "path": "experiment_results/relay_check_20261208_16/hardware_packets.csv",
+      "bytes": 1482405,
+      "sha256": "0b30af83f986720082ce3e5d53874754f015b09d48608e778ceae58e403c8711"
+    },
+    {
+      "path": "experiment_results/relay_ina226_full_check_02/hardware_check.json",
+      "bytes": 3052,
+      "sha256": "f4c81df558d1a903052597724f329ed28d7130f8ab7fd9237018bb4af88239b1"
+    },
+    {
+      "path": "experiment_results/relay_ina226_full_check_02/hardware_packets.csv",
+      "bytes": 2354335,
+      "sha256": "12d79b312e77405bdd8a9a08db25783674d7caa93a9ac15c5d818bff01042a74"
+    }
+  ]
+}
