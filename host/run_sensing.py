@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description="Run the collection, training, deployment, and measurement workflow")
-    parser.add_argument("action", choices=["collect", "prepare", "train", "build", "upload", "verify"])
+    parser.add_argument("action", choices=["collect", "prepare", "train", "build", "upload"])
     parser.add_argument("--layout-id", default="room_v1")
     parser.add_argument("--data-root", type=Path, default=ROOT / "experiment_results")
     parser.add_argument("--evaluate-test", action="store_true")
@@ -55,23 +55,6 @@ def main():
         command = [pio, "run", "-d", str(ROOT / "firmware")]
         if args.action == "upload":
             command += ["-t", "upload"]
-        command += remaining
-    else:
-        command += [str(ROOT / "host/verify_device_features.py")]
-        if "--session" not in remaining:
-            selected = []
-            for path in sorted(args.data_root.glob("*/session.json")):
-                metadata = json.loads(path.read_text())
-                if (metadata.get("layout_id") == args.layout_id and metadata.get("raw_requested")
-                        and metadata.get("status") in ("completed", "interrupted")):
-                    selected.append(path.parent)
-            if not selected:
-                parser.error("No raw capture found for device feature verification")
-            command += ["--session", str(selected[-1])]
-        if "--output" not in remaining:
-            command += ["--output", str(ROOT / "host/results" / f"{args.layout_id}_device_verification")]
-        if "--model-dir" not in remaining and models.exists():
-            command += ["--model-dir", str(models)]
         command += remaining
     print("Running:", " ".join(command), flush=True)
     result = subprocess.run(command, cwd=ROOT)
