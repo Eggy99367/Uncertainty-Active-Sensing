@@ -5,15 +5,12 @@ import shutil
 import subprocess
 from pathlib import Path
 import joblib
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.metrics import accuracy_score, balanced_accuracy_score, classification_report, f1_score
 from select_posture_features import CSI, RADAR
 from sensing_features import FEATURE_VERSION
 from sensing_config import ROI
@@ -22,19 +19,6 @@ LABELS = ["EMPTY", "SITTING", "LYING"]
 
 def scores(y, predicted):
     return {'accuracy': accuracy_score(y, predicted), 'balanced_accuracy': balanced_accuracy_score(y, predicted), 'macro_f1': f1_score(y, predicted, labels=LABELS, average='macro', zero_division=0)}
-
-def plot_confusion(y, predicted, model, path):
-    matrix = confusion_matrix(y, predicted, labels=LABELS)
-    fig, ax = plt.subplots(figsize=(6, 5))
-    image = ax.imshow(matrix, cmap='Blues')
-    for i in range(3):
-        for j in range(3):
-            ax.text(j, i, str(matrix[i, j]), ha='center', va='center', color='white' if matrix[i, j] > matrix.max() / 2 else 'black')
-    ax.set(xticks=range(3), xticklabels=LABELS, yticks=range(3), yticklabels=LABELS, xlabel='Predicted', ylabel='True', title=f'{model} | held-out evaluation')
-    fig.colorbar(image, ax=ax)
-    fig.tight_layout()
-    fig.savefig(path, dpi=160)
-    plt.close(fig)
 
 def export_header(bundle, path, namespace):
     pipe = bundle['pipeline']
@@ -123,7 +107,6 @@ def train(source, output, request_budget=0.2, evaluate_test=False):
         metrics.append({'model': name, 'evaluation_split': evaluation, **scores(parts[evaluation]['stage'], evaluated)})
         report = classification_report(parts[evaluation]['stage'], evaluated, labels=['EMPTY', 'SITTING', 'LYING'], output_dict=True, zero_division=0)
         pd.DataFrame(report).T.to_csv(output / f'{name}_{evaluation}_report.csv')
-        plot_confusion(parts[evaluation]['stage'], evaluated, name.upper(), output / f'{name}_{evaluation}_confusion_matrix.png')
         record = parts[evaluation][['session', 'stage', 'window', 'round']].copy()
         record['predicted_stage'] = evaluated
         record.to_csv(output / f'{name}_{evaluation}_predictions.csv', index=False)
@@ -156,14 +139,6 @@ def train(source, output, request_budget=0.2, evaluate_test=False):
         policies.append({'validation_request_budget': budget, 'threshold': selected['threshold'], 'validation_request_fraction': selected['requested_window_fraction'], 'validation_macro_f1': selected['macro_f1'], 'evaluation_split': evaluation, 'evaluation_request_fraction': float(requested.mean()), **{f'evaluation_{k}': v for k, v in scores(parts[evaluation]['stage'], predicted).items()}})
     pd.DataFrame(curve).to_csv(output / 'threshold_curve_validation.csv', index=False)
     pd.DataFrame(policies).to_csv(output / 'dynamic_policy_evaluation.csv', index=False)
-    fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.plot([r['requested_window_fraction'] for r in curve], [r['macro_f1'] for r in curve], label='Validation threshold sweep')
-    ax.scatter([r['evaluation_request_fraction'] for r in policies], [r['evaluation_macro_f1'] for r in policies], label=f'{evaluation.title()}: selected policies')
-    ax.set(xlabel='Fraction of windows requesting radar (offline)', ylabel='Macro-F1', xlim=(0, 1), ylim=(0, 1.05), title='Radar requests versus classification performance')
-    ax.legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(output / 'dynamic_tradeoff.png', dpi=160)
-    plt.close(fig)
     model_id = hashlib.sha256((output / 'csi_model.h').read_bytes() + (output / 'fusion_model.h').read_bytes()).hexdigest()[:16]
     (output / 'model_config.h').write_text(f'''#pragma once\n#include <cstdint>\nnamespace EmbeddedConfig {{\nconstexpr const char* FeatureVersion = "{FEATURE_VERSION}";\nconstexpr const char* ModelId = "{model_id}";\nconstexpr int Roi[] = {{{','.join((str(v) for v in ROI))}}};\nconstexpr uint32_t WindowMs = 2000;\nconstexpr float Threshold = {selected_policy['threshold']:.9e}f;\n''' + '}\n')
     provenance_path = source.with_name('dataset.json')
