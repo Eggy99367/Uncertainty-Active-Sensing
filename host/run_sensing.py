@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description="Run the collection, training, deployment, and measurement workflow")
-    parser.add_argument("action", choices=["collect", "prepare", "train", "build", "upload", "analyze", "verify"])
+    parser.add_argument("action", choices=["collect", "prepare", "train", "build", "upload", "verify"])
     parser.add_argument("--layout-id", default="room_v1")
     parser.add_argument("--data-root", type=Path, default=ROOT / "experiment_results")
     parser.add_argument("--evaluate-test", action="store_true")
@@ -55,22 +55,6 @@ def main():
         command = [pio, "run", "-d", str(ROOT / "firmware")]
         if args.action == "upload":
             command += ["-t", "upload"]
-        command += remaining
-    elif args.action == "analyze":
-        command += [str(ROOT / "host/analyze_sensing.py")]
-        if "--session" not in remaining:
-            selected = []
-            for path in sorted(args.data_root.glob("*/session.json")):
-                metadata = json.loads(path.read_text())
-                if (metadata.get("layout_id") == args.layout_id and metadata.get("ina226_requested")
-                        and metadata.get("mode") in ("CSI", "FUSION", "DYNAMIC")
-                        and metadata.get("status") == "completed"):
-                    selected += ["--session", str(path.parent)]
-            if not selected:
-                parser.error("No completed INA226 measurement captures found")
-            command += selected
-        if "--output" not in remaining:
-            command += ["--output", str(ROOT / "host/results" / f"{args.layout_id}_measurements")]
         command += remaining
     else:
         command += [str(ROOT / "host/verify_device_features.py")]
