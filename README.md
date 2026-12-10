@@ -5,7 +5,7 @@
 - Project website: [GitHub Pages](https://eggy99367.github.io/Uncertainty-Active-Sensing/)
 - Demo: [Video demonstration](https://youtu.be/TXXRg74GzHQ)
 - Midterm checkpoint presentation (November 10, 2026): [PDF](docs/midterm-checkpoint.pdf), [PPTX source](docs/midterm-checkpoint.pptx), [Google Slides](https://docs.google.com/presentation/d/1AIQOZ8h18QVi5dNpTS-bUumerZqz1pCkSszEg5xcl6A/edit?usp=sharing).
-- Final presentation: not yet available.
+- Final presentation: [Slides PDF](docs/final-presentation.pdf).
 
 ## Problem and approach
 
@@ -90,7 +90,7 @@ Local full recordings, prepared working datasets, credentials, and generated Not
 
 - **Vincent Chen:** project integration, hardware setup, experimental data collection, evaluation, and demonstration. The project artifacts include firmware/host integration, the model-export workflow, Dynamic control, and the reproducible analysis package.
 - External software includes Espressif/Arduino-ESP32, ESP32Ping, NumPy, pandas, scikit-learn, joblib, pyserial, Matplotlib, and Jupyter. External components retain their applicable licenses; sources are listed in [references and software credits](#references-and-software-credits).
-- The midterm checkpoint PDF and exported PPTX source are stored in `docs/` and linked above and from the website. The final presentation PDF, source, and dated website links must be added before final submission.
+- The midterm checkpoint PDF/PPTX and final presentation PDF are stored in `docs/` and linked above and from the website. The final presentation editable source is not yet available.
 
 ## References and software credits
 
