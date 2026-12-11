@@ -1,0 +1,22 @@
+[
+  {
+    "file": "early_model_comparison.csv",
+    "source": "host/results/model_comparison.csv",
+    "sha256": "19346401c8998a348a5594221b5fc40c7d1d3121457dfe570655f6f7c1e53952"
+  },
+  {
+    "file": "early_cv_predictions.csv",
+    "source": "host/results/cv_predictions.csv",
+    "sha256": "7ecb28061973d7e1ce0071146fef4b325b940ea4e4f9ed0c125590ff240964a1"
+  },
+  {
+    "file": "model_candidates_validation.csv",
+    "source": "host/results/room_roi300_v1/model_candidates_validation.csv",
+    "sha256": "86ab6649a56f859ce6f399032cc46b59fefef9d5424f5709593cd8bc0689e0ae"
+  },
+  {
+    "file": "replay_report.json",
+    "source": "host/results/room_roi300_v1_hold_replay_01/replay_report.json",
+    "sha256": "d20bb43035e24eafbfba6840cce154458b0cfd3bfc736111954c8335eb72bb80"
+  }
+]

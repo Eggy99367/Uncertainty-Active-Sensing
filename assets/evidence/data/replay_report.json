@@ -1,0 +1,35 @@
+{
+  "policy_version": "radar_hold_v1",
+  "session": "20261208_234756_FUSION_evaluation_ij2ms8tb",
+  "model_id": "6bfce21ff4bbbebe",
+  "kind": "counterfactual_feature_replay_not_hardware_measurement",
+  "assumptions": [
+    "Always-on CSI features are reused without change",
+    "Radar frames resume at 1000 ms and then every 100 ms",
+    "Always-on radar features are exposed only for fully usable simulated windows",
+    "No relay transients, reboot tracking changes, or energy are simulated",
+    "Replay is exploratory; it cannot establish hardware accuracy or response latency"
+  ],
+  "labeled_windows": 124,
+  "accuracy_pending_as_wrong": 0.782258064516129,
+  "source_counts": {
+    "FUSION_HELD": 66,
+    "FUSION": 39,
+    "RADAR_PENDING": 19
+  },
+  "simulated_radar_command_on_fraction": 0.4801980198019802,
+  "per_state": {
+    "EMPTY": {
+      "correct": 38,
+      "total": 42
+    },
+    "SITTING": {
+      "correct": 32,
+      "total": 42
+    },
+    "LYING": {
+      "correct": 27,
+      "total": 40
+    }
+  }
+}

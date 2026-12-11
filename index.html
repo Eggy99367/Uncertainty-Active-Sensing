@@ -1,307 +1,1417 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Final report for Project 07: embedded Wi-Fi CSI and radar bedside posture sensing, with measured recognition and radar-branch power results, limitations, and reproducible artifacts.">
-<title>Uncertainty-Active-Sensing | Final Project Report</title>
-<style>
-:root { color-scheme: light; --ink: #172e38; --muted: #4e626b; --accent: #006b68; --line: #d5dfe2; --paper: #fff; --wash: #f2f6f7; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.75 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-a { color: var(--accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
-a:hover { text-decoration-thickness: 2px; }
-a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-.skip { position: absolute; left: 1rem; top: -5rem; padding: .5rem 1rem; background: white; z-index: 3; }
-.skip:focus { top: 1rem; }
-header, main, footer { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
-header { padding-block: 2rem 3.5rem; border-bottom: 1px solid var(--line); }
-.masthead { display: flex; justify-content: space-between; gap: 1rem; font-size: .9375rem; color: var(--muted); }
-.eyebrow { font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 3.5rem 0 1rem; }
-h1, h2, h3 { line-height: 1.2; color: var(--ink); }
-h1 { font: 500 clamp(2.3rem, 5.6vw, 4.7rem)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em; margin: 0 0 1.5rem; overflow-wrap: anywhere; max-width: 1000px; }
-h2 { font: 500 clamp(1.8rem, 3vw, 2.6rem)/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.02em; margin: 0 0 1.5rem; }
-h3 { font-size: 1.2rem; margin-top: 2rem; }
-p { margin: 1rem 0; }
-.lead { font-size: 1.25rem; line-height: 1.65; max-width: 820px; }
-.meta, .note, figcaption { color: var(--muted); font-size: .9375rem; }
-.links { display: flex; flex-wrap: wrap; gap: .65rem 1.6rem; margin-top: 1.5rem; }
-.layout { display: grid; grid-template-columns: 175px minmax(0, 1fr); gap: 3.5rem; align-items: start; }
-nav { position: sticky; top: 1.5rem; padding-block: 2.5rem; font-size: .9375rem; }
-nav strong { display: block; margin-bottom: .7rem; }
-nav a { display: block; margin: .5rem 0; color: var(--muted); text-decoration: none; }
-nav a:hover { color: var(--accent); text-decoration: underline; }
-article { min-width: 0; }
-section { padding-block: 3rem; border-bottom: 1px solid var(--line); }
-.finding { padding: 1.2rem 1.5rem; border-left: 4px solid var(--accent); background: var(--wash); margin-block: 1.5rem; }
-.finding p:first-child { margin-top: 0; }
-.finding p:last-child { margin-bottom: 0; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-block: 2rem; }
-.stat strong { display: block; font: 500 3rem/1.1 Georgia, serif; color: var(--accent); margin-bottom: .5rem; }
-.stat span { display: block; font-size: .9375rem; }
-figure { margin: 2rem 0; }
-figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: white; }
-figure.compact { max-width: 660px; margin-inline: auto; }
-figcaption { margin-top: .75rem; line-height: 1.6; }
-.table-wrap { overflow-x: auto; margin-block: 1.5rem; }
-table { border-collapse: collapse; width: 100%; font-size: .9375rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
-caption { text-align: left; font-weight: 650; margin-bottom: .8rem; }
-th, td { text-align: left; vertical-align: top; padding: .85rem .7rem; border-bottom: 1px solid var(--line); }
-thead th { background: var(--wash); }
-tr.highlight { background: #eef7f5; }
-ul, ol { padding-left: 1.4rem; }
-li { margin-block: .55rem; }
-code { font-size: .9em; overflow-wrap: anywhere; }
-pre { background: var(--wash); border: 1px solid var(--line); padding: 1.2rem; overflow-x: auto; font-size: .875rem; line-height: 1.7; }
-pre code { overflow-wrap: normal; font-size: inherit; }
-summary { cursor: pointer; color: var(--accent); font-weight: 650; }
-footer { padding-block: 2rem 3rem; font-size: .9375rem; color: var(--muted); }
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: 0; }
-  nav { position: static; padding-block: 1.25rem; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
-  nav strong { width: 100%; margin: 0; }
-  nav a { margin: 0; }
-  header { padding-bottom: 2.5rem; }
-}
-@media (max-width: 520px) {
-  header, main, footer { width: calc(100% - 2rem); }
-  .masthead { flex-direction: column; gap: .15rem; }
-  .eyebrow { margin-top: 2.5rem; }
-  .lead { font-size: 1.125rem; }
-  section { padding-block: 2.25rem; }
-  .stats { gap: 1rem; }
-  .stat strong { font-size: 2.35rem; }
-  th, td { padding: .7rem .55rem; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media print {
-  nav, .skip { display: none; }
-  header, main, footer { width: 100%; }
-  .layout { display: block; }
-  section { padding-block: 1.5rem; }
-  figure, tr, .finding { break-inside: avoid; }
-  body { font-size: 10pt; }
-}
-</style>
-</head>
-<body>
-<a class="skip" href="#report">Skip to report</a>
-<header>
-  <div class="masthead"><span>Project 07 · Vincent Chen</span><span>Final project report</span></div>
-  <p class="eyebrow">Embedded bedside sensing</p>
-  <h1>Uncertainty-Active-Sensing</h1>
-  <p class="lead">Recognizing an empty bed, a seated person, and a lying person using Wi-Fi and an intermittently powered radar. The completed ESP32 prototype measures how much radar power can be saved, and how much recognition accuracy is lost.</p>
-  <p class="meta">Team: Vincent Chen (individual project). This final report supersedes the <a href="docs/midterm-report.html">archived midterm report</a>.</p>
-  <div class="links"><a href="https://github.com/Eggy99367/Uncertainty-Active-Sensing">Repository</a><a href="docs/reproduction.md">Reproduction instructions</a><a href="https://youtu.be/TXXRg74GzHQ">Demo video</a><a href="#presentations">Presentations</a></div>
-</header>
-<main class="layout" id="report">
-<nav aria-label="Report sections">
-  <strong>In this report</strong>
-  <a href="#overview">Main finding</a>
-  <a href="#problem">Problem &amp; prior work</a>
-  <a href="#approach">System &amp; approach</a>
-  <a href="#evaluation">Evaluation setup</a>
-  <a href="#results">Physical results</a>
-  <a href="#offline">Offline evaluation</a>
-  <a href="#discussion">Failures &amp; conclusions</a>
-  <a href="#contributions">Contributions</a>
-  <a href="#artifacts">Reproduction &amp; artifacts</a>
-  <a href="#presentations">Presentations</a>
-  <a href="#references">References</a>
-</nav>
-<article>
-<section id="overview" aria-labelledby="overview-title">
-  <h2 id="overview-title">Lower radar power, with a recognition cost</h2>
-  <p>The final system performs feature extraction, random-forest inference, radar power control, and LED updates on an ESP32. Wi-Fi channel state information (CSI) provides continuous observations; an LD2450 radar supplies additional measurements when the controller needs a new confirmation.</p>
-  <div class="stats">
-    <div class="stat"><strong>51.5%</strong><span>Lower mean radar-plus-relay branch power for revised Dynamic versus Always On</span></div>
-    <div class="stat"><strong>72.8%</strong><span>Dynamic recognition accuracy, versus 86.3% for Always On; pending outputs count as errors</span></div>
-  </div>
-  <div class="finding"><p><strong>Conclusion:</strong> physical power gating works, but the completed experiment demonstrates a power–recognition tradeoff. It does not demonstrate preservation of always-on accuracy, whole-system energy savings, or the original five-second posture-change response target.</p></div>
-  <p class="note">Evidence scope: one room, one experimenter, and one physical session per policy. Absolute branch power and the derived reduction remain provisional because the INA226 measurement has not been independently calibrated.</p>
-</section>
-<section id="problem" aria-labelledby="problem-title">
-  <h2 id="problem-title">Why activate a second sensor?</h2>
-  <p>Bedside posture sensing could support occupancy and activity awareness without requiring a camera or a wearable. The project asks whether Wi-Fi measurements can handle routine decisions while a radar is powered only when additional evidence is needed. The target states are <strong>EMPTY</strong>, <strong>SITTING</strong>, and <strong>LYING</strong>.</p>
-  <p>The challenge is that CSI distributions overlap across postures, and radar can report missing, reflected, or out-of-bed targets. A useful controller must manage both recognition uncertainty and the time needed to recover measurements after switching the radar on.</p>
-  <h3>Relevant foundations and project contribution</h3>
-  <p>Espressif’s <a href="https://github.com/espressif/esp-csi">ESP-CSI work</a> demonstrates the use of Wi-Fi channel measurements for environmental and human sensing. <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf">Breiman’s random forests</a> provide the ensemble-classification foundation used here. These establish sensing and classification tools; their results are not direct bedside benchmarks for this experiment.</p>
-  <p>This project contributes an integrated ESP32 implementation with aligned two-second CSI/radar features, exported C++ classifiers, a confirmation-based radar controller, measured radar-plus-relay power, and an auditable package of recordings and analysis. Its central contribution is the measured comparison of continuous fusion and selective radar operation under the same scheduled workload.</p>
-  <h3>From checkpoint plan to final implementation</h3>
-  <p>The midterm studied 450 windows with grouped cross-validation and proposed activating radar from a CSI confidence threshold. The final system uses separate capture sessions for model training, validation, and test, 17 fusion features, real relay switching, and INA226 telemetry. The deployed <code>radar_hold_v1</code> controller combines retained confirmations, CSI change detection, refreshes, and audits. It is more than the original threshold-only proposal.</p>
-  <p>Earlier figures and the original 16-feature study remain in the <a href="docs/midterm-report.html">midterm archive</a> and analysis notebook. They are historical development results, separate from the final measurements below.</p>
-</section>
-<section id="approach" aria-labelledby="approach-title">
-  <h2 id="approach-title">The sensing and control pipeline</h2>
-  <div class="table-wrap"><table>
-    <caption>Architecture and responsibilities</caption>
-    <thead><tr><th scope="col">Component</th><th scope="col">Role in the final system</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Wi-Fi access point and ESP32</th><td>Provide Wi-Fi traffic and collect CSI. The ESP32 extracts features and executes the classifiers locally.</td></tr>
-      <tr><th scope="row">LD2450 24 GHz radar</th><td>Reports target position and motion over UART at 256000 baud; a bed ROI filters out-of-region targets.</td></tr>
-      <tr><th scope="row">Relay and 2N2222A</th><td>Physically switch the radar supply under firmware control.</td></tr>
-      <tr><th scope="row">INA226 with R100 shunt</th><td>Records voltage, current, and power for the radar-plus-relay branch at approximately 50 Hz.</td></tr>
-      <tr><th scope="row">Five indicator LEDs</th><td>Three posture indicators, a blue Dynamic radar-enable indicator, and a white output-update pulse.</td></tr>
-      <tr><th scope="row">Host computer</th><td>Trains and exports models, configures capture, logs telemetry at 921600 baud, and runs analysis. Model inference itself runs on the ESP32.</td></tr>
-    </tbody>
-  </table></div>
-  <figure><a href="assets/device.jpeg"><img src="assets/device.jpeg" alt="Physical sensing prototype with the breadboard-mounted ESP32, relay, INA226, five indicator LEDs, and vertically mounted LD2450 radar" loading="lazy" style="width:auto;max-width:100%;max-height:560px;margin-inline:auto;display:block"></a><figcaption>The assembled prototype. The LD2450 is mounted on the front of the support, with the ESP32, relay, INA226, and indicator LEDs on the breadboard above.</figcaption></figure>
-  <figure><a href="assets/wiring.png"><img src="assets/wiring.png" alt="System wiring for the ESP32, LD2450, relay, transistor, INA226 branch measurement, and state LEDs" loading="lazy"></a><figcaption>Hardware connections. The shunt is upstream of both relay VCC and COM, so the reported branch includes relay consumption. <a href="docs/wiring/complete_system_wiring.pdf">Wiring PDF</a>.</figcaption></figure>
-  <details><summary>Room arrangement and radar placement</summary>
-    <figure class="compact"><img src="assets/room_layout.png" alt="Experimental room arrangement showing the bed and fixed sensing locations" loading="lazy"><figcaption>The experiment uses one fixed room arrangement. The Wi-Fi source, ESP32, radar position, and radar orientation are held fixed.</figcaption></figure>
-    <figure class="compact"><img src="assets/radar-facing.png" alt="Radar mounting orientation facing the bed sensing area" loading="lazy"><figcaption>Radar orientation toward the bed. Geometry and ROI are specific to this setup.</figcaption></figure>
-  </details>
-  <h3>Two-second features and embedded models</h3>
-  <p>CSI and complete radar frames are aggregated into non-overlapping two-second windows. Eight CSI features summarize amplitude, rolling variance, and RSSI. Nine radar features summarize in-ROI presence, target count, distance, position, speed, and resolution. Fusion uses all 17 features. The final bed ROI is X = −1000 to 1000 mm and Y = 300 to 2100 mm.</p>
-  <p>CSI processing discards the invalid four-byte prefix when indicated. Prepared training windows are checked against recorded device features. The CSI and fusion classifiers each contain 16 trees and are exported as C++ headers.</p>
-  <h3>What the revised Dynamic controller does</h3>
-  <ol>
-    <li>Observe CSI and request radar assistance when a usable confirmation is missing or a refresh, change, or periodic audit requires new evidence.</li>
-    <li>Switch radar power on, allow warmup, and accumulate radar-assisted fusion windows. Two consecutive agreeing fusion windows are required to cache a confirmation.</li>
-    <li>Retain a confirmed result while radar is off. Refresh after eight seconds; the confirmation expires after twelve seconds, and qualifying CSI changes can invalidate it earlier.</li>
-    <li>Apply minimum OFF and ON times of three seconds each, maximum ON time of ten seconds, and a periodic audit interval of thirty seconds.</li>
-  </ol>
-  <p>Change detection requires two qualifying CSI windows, using configured probability variation (0.20), relative amplitude change (0.15), and RSSI change (4 dB) thresholds. The full settings are in <a href="firmware/include/DynamicConfig.h">DynamicConfig.h</a>.</p>
-  <p class="note">Assumptions: a fixed bed ROI, available Wi-Fi traffic, the original room geometry, and short-term usefulness of retained confirmations. CSI confidence is an uncalibrated forest probability. The device boots in COLLECT mode and currently needs host configuration to start DYNAMIC.</p>
-</section>
-<section id="evaluation" aria-labelledby="evaluation-title">
-  <h2 id="evaluation-title">Evaluation setup and scoring</h2>
-  <p>The physical comparison contains three sequential sessions: Always On fusion, the original Dynamic controller, and the revised Dynamic controller. Each uses the same deployed model, room arrangement, logging settings, and scheduled workload. The original controller is retained to show a failed development stage.</p>
-  <ul>
-    <li><strong>Workload:</strong> three rounds of EMPTY, SITTING, and LYING. Each state has fifteen seconds for transition followed by thirty seconds of observation, totaling approximately 405 seconds per session.</li>
-    <li><strong>Recognition interval:</strong> trim five seconds from each end of the whole session; score only two-second windows entirely inside a labeled observation phase. This gives 124, 124, and 125 labeled windows. Boundary alignment explains the unequal counts.</li>
-    <li><strong>Labels:</strong> scheduled posture states, performed by one experimenter. Actual movement onset was not independently instrumented.</li>
-    <li><strong>Accuracy:</strong> correct final predictions divided by all labeled windows. Pending and invalid outputs count as errors. Final-output coverage is reported separately.</li>
-    <li><strong>Macro-F1 and recall:</strong> macro-F1 averages the three state F1 scores. Pending predictions produce false negatives for their scheduled state; per-state recall uses the same treatment.</li>
-    <li><strong>Power and energy:</strong> integrate adjacent valid, unclipped INA226 samples with trapezoidal integration, rejecting gaps over 0.2 seconds. Approximately 395 seconds remain per session, including transitions. The power and accuracy denominators intentionally differ.</li>
-    <li><strong>Radar ON fraction:</strong> time in the firmware-commanded ON state; it does not measure RF emission or successful human tracking.</li>
-  </ul>
-  <div class="finding"><p><strong>Measurement boundary:</strong> radar and relay branch only. ESP32, LEDs, INA226 logic supply, Wi-Fi access point, and host computer are excluded. The Always On baseline keeps its relay energized. This is not a comparison against an always-on circuit with the relay removed.</p></div>
-  <p>Valid power-sample coverage exceeds 99.99% in all three sessions, with no invalid or clipped samples in the analyzed records. However, the INA226/multimeter voltage discrepancy remains unresolved. Sample validity does not establish absolute power accuracy, and short switching transients may be smoothed or missed.</p>
-</section>
-<section id="results" aria-labelledby="results-title">
-  <h2 id="results-title">Physical results</h2>
-  <div class="table-wrap"><table>
-    <caption>Measured recognition and radar-plus-relay branch power</caption>
-    <thead><tr><th scope="col">Policy</th><th scope="col">Correct / labeled</th><th scope="col">Accuracy</th><th scope="col">Macro-F1</th><th scope="col">Mean power</th><th scope="col">Energy</th><th scope="col">Radar ON</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Always On</th><td>107 / 124</td><td>86.3%</td><td>0.856</td><td>0.962 W</td><td>379.86 J</td><td>100.0%</td></tr>
-      <tr><th scope="row">Dynamic original</th><td>33 / 124</td><td>26.6%</td><td>0.219</td><td>0.206 W</td><td>81.37 J</td><td>21.0%</td></tr>
-      <tr class="highlight"><th scope="row">Dynamic revised</th><td>91 / 125</td><td>72.8%</td><td>0.771</td><td>0.466 W</td><td>184.05 J</td><td>48.3%</td></tr>
-    </tbody>
-  </table></div>
-  <p>The revised policy lowers mean branch power by <strong>51.5%</strong> versus Always On, while losing <strong>13.5 percentage points</strong> of accuracy. Relative to the original Dynamic controller, it recovers 46.2 percentage points of accuracy at higher power. The original policy’s 78.6% power reduction accompanies only 26.6% accuracy and is not a successful recognition result.</p>
-  <figure><a href="results/final/measured_tradeoff.svg"><img src="results/final/measured_tradeoff.png" alt="Measured policy tradeoff: Always On at 86.3 percent accuracy and 0.962 watts, original Dynamic at 26.6 percent and 0.206 watts, revised Dynamic at 72.8 percent and 0.466 watts" loading="lazy"></a><figcaption>Physical measurements from one session per policy. Lower branch power comes with lower recognition accuracy. <a href="results/final/measured_comparison.csv">Source table</a> · <a href="results/final/measured_tradeoff.pdf">Figure PDF</a>.</figcaption></figure>
-  <figure><a href="results/final/branch_power_trace.svg"><img src="results/final/branch_power_trace.png" alt="Measured radar and relay power traces comparing continuous Always On operation with switching in the two Dynamic sessions" loading="lazy"></a><figcaption>Power traces use one-second means for readability. The table integrates the original valid samples, including observed startup and switching behavior. <a href="results/final/branch_power_trace.pdf">Figure PDF</a>.</figcaption></figure>
-  <h3>Pending outputs and per-state failures</h3>
-  <p>Final-output coverage is 100.0% for Always On, 82.3% for original Dynamic, and 85.6% for revised Dynamic. The revised run has 18 pending windows out of 125. Its accuracy among final outputs alone is 91/107 (85.0%), but the primary result remains <strong>91/125 (72.8%)</strong> because pending decisions must count as failures.</p>
-  <div class="table-wrap"><table>
-    <caption>Per-state recall, including pending outputs as errors</caption>
-    <thead><tr><th scope="col">Scheduled state</th><th scope="col">Always On</th><th scope="col">Dynamic original</th><th scope="col">Dynamic revised</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">EMPTY</th><td>42/42 · 100.0%</td><td>5/42 · 11.9%</td><td>40/42 · 95.2%</td></tr>
-      <tr><th scope="row">SITTING</th><td>41/42 · 97.6%</td><td>27/42 · 64.3%</td><td>31/43 · 72.1%</td></tr>
-      <tr><th scope="row">LYING</th><td>24/40 · 60.0%</td><td>1/40 · 2.5%</td><td>20/40 · 50.0%</td></tr>
-    </tbody>
-  </table></div>
-  <figure><a href="results/final/measured_confusion.svg"><img src="results/final/measured_confusion.png" alt="Measured confusion matrices for all three policies, including pending outputs; LYING is the weakest class" loading="lazy"></a><figcaption>Confusion counts expose errors hidden by aggregate accuracy. <a href="results/final/per_state_results.csv">Per-state CSV</a> · <a href="results/final/per_round_results.csv">Per-round CSV</a> · <a href="results/final/measured_confusion.pdf">Figure PDF</a>.</figcaption></figure>
-  <p>LYING is difficult even with continuous radar. In revised Dynamic, its three phases yield 11/14, 8/14, and 1/12 correct windows. The final phase includes seven SITTING outputs, one EMPTY output, and three pending outputs. Some fresh fusion windows have no in-ROI target and predict EMPTY; others detect a target but still predict SITTING. Both tracking and feature ambiguity need investigation; the recordings do not establish a single cause.</p>
-  <h3>Power-cycle communication recovery</h3>
-  <div class="table-wrap"><table>
-    <caption>Separate hardware checks, five cycles each</caption>
-    <thead><tr><th scope="col">Check</th><th scope="col">Mean first frame</th><th scope="col">First-frame range</th><th scope="col">Mean third frame</th></tr></thead>
-    <tbody><tr><th scope="row">Communication only</th><td>913.2 ms</td><td>912–915 ms</td><td>1090.8 ms</td></tr><tr><th scope="row">INA226 + relay</th><td>932.0 ms</td><td>912–1004 ms</td><td>1108.8 ms</td></tr></tbody>
-  </table></div>
-  <figure><img src="results/final/communication_recovery.png" alt="Radar UART communication recovery timings over two sets of five power cycles" loading="lazy"><figcaption>Each cycle commands ten seconds OFF and twenty seconds ON. Timing starts at the firmware power event. <a href="results/final/hardware_cycles.csv">Cycle measurements</a> · <a href="results/final/communication_recovery.pdf">Figure PDF</a>.</figcaption></figure>
-  <p>A complete frame can contain zero targets. These checks establish UART recovery, not person-tracking readiness, relay contact timing, or end-to-end posture response. The revised session’s p95 inference execution time is approximately 1.21 ms; it excludes two-second feature accumulation, radar warmup, tracking, and confirmation. The five-second response target remains unverified.</p>
-</section>
-<section id="offline" aria-labelledby="offline-title">
-  <h2 id="offline-title">Offline classification is a separate experiment</h2>
-  <p>The final model dataset uses separate capture sessions: 407 usable training windows, 409 validation windows, and 403 test windows. Fitting uses training data only, model selection uses validation, and the test split is held out. The reported random seed is 42.</p>
-  <div class="table-wrap"><table>
-    <caption>Held-out offline test, 403 windows for each model</caption>
-    <thead><tr><th scope="col">Model</th><th scope="col">Features</th><th scope="col">Accuracy</th><th scope="col">Macro-F1</th></tr></thead>
-    <tbody><tr><th scope="row">CSI only</th><td>8</td><td>56.6%</td><td>0.568</td></tr><tr><th scope="row">CSI + radar fusion</th><td>17</td><td>91.8%</td><td>0.920</td></tr></tbody>
-  </table></div>
-  <p>Fusion provides substantially stronger offline recognition in the original room. This supports using radar as an additional source of evidence. The 91.8% offline result and the 86.3% physical Always On result use different sessions and protocols; they are not interchangeable measurements.</p>
-  <p>Host C++ verification matches Python class predictions on all 409 validation windows, with maximum probability errors below 1.3 × 10<sup>−7</sup>. This checks model-export parity, not physical-device recognition or end-to-end latency. CSI and fusion forests require estimated node/root storage of 14,176 and 12,576 bytes respectively; those values are not total firmware memory.</p>
-  <p class="note">Earlier per-window threshold simulations and recorded-data policy replays assume available recorded radar evidence. Their request fractions are not measured power, radar duty cycle, or hardware energy savings. See <a href="results/final/offline_test_results.csv">offline test data</a> and the <a href="notebooks/project_figures.ipynb">analysis notebook</a>.</p>
-</section>
-<section id="discussion" aria-labelledby="discussion-title">
-  <h2 id="discussion-title">What worked, and what remains unresolved</h2>
-  <h3>What worked</h3>
-  <p>The prototype integrates device-side features and classifiers, real radar power gating, synchronized telemetry, and visible state feedback. Radar fusion improves the separate offline test. The revised confirmation policy substantially improves on the original Dynamic run, and the packaged evidence supports reproducing the published measurements without hardware.</p>
-  <h3>What did not work</h3>
-  <p>The original Dynamic policy saved branch power but failed recognition. Revised Dynamic still loses accuracy and leaves 14.4% of labeled windows pending. Retaining a prior confirmation cannot repair incorrect fresh fusion predictions. LYING remains weak and variable, including with Always On. A lower-power system that maintains always-on recognition has not been achieved.</p>
-  <h3>Limits of the evidence</h3>
-  <ul>
-    <li>One room, one person, and one full session per policy. Adjacent windows and the three rounds are correlated; no confidence interval or statistical-significance claim is made.</li>
-    <li>Scheduled states do not independently establish exact physical transition times. Five-second posture-change response is unverified.</li>
-    <li>ROI geometry, CSI features, and trained models depend on placement and environment. Cross-room and multi-person performance are untested.</li>
-    <li>Absolute power accuracy needs calibration. The boundary excludes the rest of the system, and the baseline includes an energized mechanical relay.</li>
-    <li>The demo’s later provisional CSI display and white output pulse do not turn pending outputs into correct final predictions. Unannotated demonstration captures are excluded from accuracy and response-time results.</li>
-  </ul>
-  <h3>Conclusion and next steps</h3>
-  <p>The completed project shows that an ESP32 can run the sensing pipeline and selectively power a radar, and that this can reduce measured radar-plus-relay power. The recognition loss is material. The next experiments should calibrate the power measurement, instrument actual posture transitions, investigate missing tracks and LYING confusion, and repeat matched sessions across participants and room layouts before making reliability or generalization claims.</p>
-</section>
-<section id="contributions" aria-labelledby="contributions-title">
-  <h2 id="contributions-title">Individual contributions</h2>
-  <p><strong>Vincent Chen.</strong> Responsible for project integration, hardware setup and sensor placement, firmware/host integration, experimental data collection, the model-export workflow, Dynamic control, evaluation, the reproducible analysis package, and the demonstration.</p>
-  <p>The implementation builds on Espressif/Arduino-ESP32, ESP32Ping, and the scientific Python ecosystem. External components retain their applicable licenses; they are credited below and in the reproduction guide.</p>
-</section>
-<section id="artifacts" aria-labelledby="artifacts-title">
-  <h2 id="artifacts-title">Reproduce and inspect the evidence</h2>
-  <p>The bundled evidence archive contains 39 selected inputs, with source hashes and a result-to-input mapping. Reproducing the reported analyses needs no connected hardware, Wi-Fi credentials, paid service, GPU, or external dataset download.</p>
-  <pre><code>git clone https://github.com/Eggy99367/Uncertainty-Active-Sensing.git
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="Final report for Project 07: embedded Wi-Fi CSI and radar bedside posture sensing, with measured recognition and radar-branch power results, limitations, and reproducible artifacts." name="description">
+    <title>Uncertainty-Active-Sensing | Final Project Report</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172e38;
+        --muted: #4e626b;
+        --accent: #006b68;
+        --line: #d5dfe2;
+        --paper: #fff;
+        --wash: #f2f6f7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 1.5rem;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1.0625rem/1.75 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: .2em;
+        overflow-wrap: anywhere;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      a:focus-visible, summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 5px;
+      }
+      .skip {
+        position: absolute;
+        left: 1rem;
+        top: -5rem;
+        padding: .5rem 1rem;
+        background: white;
+        z-index: 3;
+      }
+      .skip:focus {
+        top: 1rem;
+      }
+      header, main, footer {
+        width: min(1120px, calc(100% - 3rem));
+        margin-inline: auto;
+      }
+      header {
+        padding-block: 2rem 3.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .masthead {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: .9375rem;
+        color: var(--muted);
+      }
+      .eyebrow {
+        font-size: .875rem;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 3.5rem 0 1rem;
+      }
+      h1, h2, h3 {
+        line-height: 1.2;
+        color: var(--ink);
+      }
+      h1 {
+        font: 500 clamp(2.3rem, 5.6vw, 4.7rem)/1.08 Georgia, "Times New Roman", serif;
+        letter-spacing: -.035em;
+        margin: 0 0 1.5rem;
+        overflow-wrap: anywhere;
+        max-width: 1000px;
+      }
+      h2 {
+        font: 500 clamp(1.8rem, 3vw, 2.6rem)/1.2 Georgia, "Times New Roman", serif;
+        letter-spacing: -.02em;
+        margin: 0 0 1.5rem;
+      }
+      h3 {
+        font-size: 1.2rem;
+        margin-top: 2rem;
+      }
+      p {
+        margin: 1rem 0;
+      }
+      .lead {
+        font-size: 1.25rem;
+        line-height: 1.65;
+        max-width: 820px;
+      }
+      .meta, .note, figcaption {
+        color: var(--muted);
+        font-size: .9375rem;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .65rem 1.6rem;
+        margin-top: 1.5rem;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 175px minmax(0, 1fr);
+        gap: 3.5rem;
+        align-items: start;
+      }
+      nav {
+        position: sticky;
+        top: 1.5rem;
+        padding-block: 2.5rem;
+        font-size: .9375rem;
+      }
+      nav strong {
+        display: block;
+        margin-bottom: .7rem;
+      }
+      nav a {
+        display: block;
+        margin: .5rem 0;
+        color: var(--muted);
+        text-decoration: none;
+      }
+      nav a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      article {
+        min-width: 0;
+      }
+      section {
+        padding-block: 3rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .finding {
+        padding: 1.2rem 1.5rem;
+        border-left: 4px solid var(--accent);
+        background: var(--wash);
+        margin-block: 1.5rem;
+      }
+      .finding p:first-child {
+        margin-top: 0;
+      }
+      .finding p:last-child {
+        margin-bottom: 0;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        margin-block: 2rem;
+      }
+      .stat strong {
+        display: block;
+        font: 500 3rem/1.1 Georgia, serif;
+        color: var(--accent);
+        margin-bottom: .5rem;
+      }
+      .stat span {
+        display: block;
+        font-size: .9375rem;
+      }
+      figure {
+        margin: 2rem 0;
+      }
+      figure img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border: 1px solid var(--line);
+        background: white;
+      }
+      figure.compact {
+        max-width: 660px;
+        margin-inline: auto;
+      }
+      figcaption {
+        margin-top: .75rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+      .evidence-kind {
+        display: block;
+        color: var(--accent);
+        font-size: .8125rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        margin-bottom: .5rem;
+      }
+      .plot-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+      }
+      .plot-scroll img {
+        min-width: 1080px;
+        border: 0;
+      }
+      .plot-scroll:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      details {
+        margin-block: 1.5rem;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin-block: 1.5rem;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: .9375rem;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+      }
+      caption {
+        text-align: left;
+        font-weight: 650;
+        margin-bottom: .8rem;
+      }
+      th, td {
+        text-align: left;
+        vertical-align: top;
+        padding: .85rem .7rem;
+        border-bottom: 1px solid var(--line);
+      }
+      thead th {
+        background: var(--wash);
+      }
+      tr.highlight {
+        background: #eef7f5;
+      }
+      ul, ol {
+        padding-left: 1.4rem;
+      }
+      li {
+        margin-block: .55rem;
+      }
+      code {
+        font-size: .9em;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: var(--wash);
+        border: 1px solid var(--line);
+        padding: 1.2rem;
+        overflow-x: auto;
+        font-size: .875rem;
+        line-height: 1.7;
+      }
+      pre code {
+        overflow-wrap: normal;
+        font-size: inherit;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-weight: 650;
+      }
+      footer {
+        padding-block: 2rem 3rem;
+        font-size: .9375rem;
+        color: var(--muted);
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        nav {
+          position: static;
+          padding-block: 1.25rem;
+          border-bottom: 1px solid var(--line);
+          display: flex;
+          flex-wrap: wrap;
+          gap: .4rem 1.2rem;
+        }
+        nav strong {
+          width: 100%;
+          margin: 0;
+        }
+        nav a {
+          margin: 0;
+        }
+        header {
+          padding-bottom: 2.5rem;
+        }
+      }
+      @media (max-width: 520px) {
+        header, main, footer {
+          width: calc(100% - 2rem);
+        }
+        .masthead {
+          flex-direction: column;
+          gap: .15rem;
+        }
+        .eyebrow {
+          margin-top: 2.5rem;
+        }
+        .lead {
+          font-size: 1.125rem;
+        }
+        section {
+          padding-block: 2.25rem;
+        }
+        .stats {
+          gap: 1rem;
+        }
+        .stat strong {
+          font-size: 2.35rem;
+        }
+        th, td {
+          padding: .7rem .55rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      @media print {
+        nav, .skip {
+          display: none;
+        }
+        header, main, footer {
+          width: 100%;
+        }
+        .layout {
+          display: block;
+        }
+        section {
+          padding-block: 1.5rem;
+        }
+        figure, tr, .finding {
+          break-inside: avoid;
+        }
+        body {
+          font-size: 10pt;
+        }
+        .plot-scroll {
+          overflow: visible;
+        }
+        .plot-scroll img {
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#report">Skip to report</a>
+    <header>
+      <div class="masthead">
+        <span>Project 07 · Vincent Chen</span>
+        <span>Final project report</span>
+      </div>
+      <p class="eyebrow">Embedded bedside sensing</p>
+      <h1>Uncertainty-Active-Sensing</h1>
+      <p class="lead">
+        This project uses Wi-Fi Channel State Information (CSI) and a selectively powered 24 GHz mmWave radar
+        with recognition models running on an ESP32 to recognize three different states of a bed (empty, a
+        person sitting, or a person lying).
+      </p>
+      <p class="meta">Team Member: Vincent Chen</p>
+      <div class="links">
+        <a href="https://github.com/Eggy99367/Uncertainty-Active-Sensing">Repository</a>
+        <a href="docs/reproduction.md">Reproduction instructions</a>
+        <a href="https://youtu.be/TXXRg74GzHQ">Demo video</a>
+        <a href="#presentations">Presentations</a>
+      </div>
+    </header>
+    <main class="layout" id="report">
+      <nav aria-label="Report sections">
+        <strong>In this report</strong>
+        <a href="#problem">Problem and Motivation</a>
+        <a href="#prior-work">Relevant Prior Work</a>
+        <a href="#contributions">My Contribution</a>
+        <a href="#assumptions">Important Assumptions</a>
+        <a href="#approach">Technical Approach and Development Process</a>
+        <a href="#evaluation">Evaluation Steps</a>
+        <a href="#results">Main Results</a>
+        <a href="#discussion">What Worked and What Did Not</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#conclusion">Conclusion</a>
+        <a href="#artifacts">Reproduction</a>
+        <a href="#presentations">Presentation Slides</a>
+        <a href="#references">References</a>
+      </nav>
+      <article>
+        <section aria-labelledby="problem-title" id="problem">
+          <h2 id="problem-title">Problem and Motivation</h2>
+          <p>
+            Imagine going to bed each night without having to turn off the lights and find your way back in
+            the dark. Simply lie down, and the lights gently dim on their own. Or imagine waking up in the
+            middle of the night and sitting up to use the bathroom. A soft nightlight automatically turns
+            on, helping you see without reaching for a switch.
+          </p>
+          <p>
+            To support this interaction, a system needs to detect more than a person’s presence. It must
+            also determine the state of the person on the bed. Recognizing these states allows smart home
+            devices to respond at the right time, reducing the need for manual operations.
+          </p>
+          <p>
+            However, cameras raise privacy concerns, especially in bedrooms, while additional wearable
+            devices require users to remember to wear them consistently. Keeping an additional sensor
+            running continuously also consumes energy. These challenges motivate me to explore an approach
+            that balances recognition accuracy and energy consumption without requiring a camera or a
+            wearable device.
+          </p>
+          <p>
+            This project continuously collects Wi-Fi channel state information (CSI) to observe bedside
+            activity and selectively activates a radar when additional measurements are needed. The system
+            recognizes three states: EMPTY, SITTING, and LYING. Its central research question is: How much
+            can selective radar activation reduce radar power consumption, and how does that reduction
+            affect recognition accuracy?
+          </p>
+        </section>
+
+        <section aria-labelledby="prior-work-title" id="prior-work">
+          <h2 id="prior-work-title">Relevant Prior Work</h2>
+          <p>
+            <a href="https://github.com/espressif/esp-csi">Espressif’s ESP-CSI</a> provides tools and
+            examples for collecting Wi-Fi channel state information (CSI) with ESP32 devices and detecting
+            human presence, providing a technical foundation for this project. Building on this approach, my
+            system uses Wi-Fi CSI to distinguish among three bedside states: EMPTY, SITTING, and LYING.
+          </p>
+          <p>
+            <a href="https://github.com/eric-rolph/esp32-radar-tracker/tree/main">eric-rolph’s
+            esp32-radar-tracker</a> provides code for interfacing ESP32 with the HLK-LD2450 radar, including
+            UART communication and target data decoding, which served as the starting reference for the
+            radar integration in my system.
+          </p>
+        </section>
+
+        <section aria-labelledby="contributions-title" id="contributions">
+          <h2 id="contributions-title">My Contribution</h2>
+          <p>
+            In this project, I was responsible for hardware integration, data collection, model deployment,
+            and result analysis.
+          </p>
+          <p>
+            I built a prototype with an ESP32, an HLK-LD2450 radar, a relay, and an INA226 power monitor and
+            collected data of the three states (EMPTY, SITTING, and LYING) for model training and
+            evaluation.
+          </p>
+          <p>
+            For system implementation, I developed a feature processing and model export workflow that
+            enables the ESP32 to perform recognition locally. I also implemented a selective control strategy
+            that determines when to activate the radar for additional sensing information, aiming to balance
+            recognition accuracy and power consumption.
+          </p>
+          <p>
+            Finally, I conducted physical experiments comparing always-on radar operation with the selective
+            control strategy. I measured recognition accuracy, radar ON time, and radar-plus-relay branch
+            power, then analyzed the tradeoffs and failure cases.
+          </p>
+        </section>
+
+        <section aria-labelledby="assumptions-title" id="assumptions">
+          <h2 id="assumptions-title">Important Assumptions</h2>
+          <p>System design and experiments are built with the following assumptions:</p>
+          <ul>
+            <li>
+              The placement of the Wi-Fi router, the prototype, the bed, and room layout remains the same
+              throughout development.
+            </li>
+            <li>At most one person will be in the sensing area.</li>
+            <li>
+              Recognition models are trained for a particular environment. Data collection and model
+              training process are required when deploying the system to a new environment.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="approach-title" id="approach">
+          <h2 id="approach-title">Technical Approach and Development Process</h2>
+          <h3>Hardware and Computer Responsibilities</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Component</th>
+                  <th scope="col">Function</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Wi-Fi and ESP32</th>
+                  <td>
+                    Continuously collect CSI; extract features, perform classification, and control the
+                    system on the ESP32.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">HLK-LD2450 radar</th>
+                  <td>
+                    Provide position and motion measurements over UART; include only targets within the bed
+                    ROI in the features.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Relay and 2N2222A</th>
+                  <td>Physically switch the radar power supply according to controller commands.</td>
+                </tr>
+                <tr>
+                  <th scope="row">INA226</th>
+                  <td>
+                    Record voltage, current, and power for the radar-plus-relay branch at approximately 50
+                    Hz.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Five indicator LEDs</th>
+                  <td>Display the three states, Dynamic radar-enable status, and output updates.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Host computer</th>
+                  <td>
+                    Train and export models, configure modes, start recording, and analyze results;
+                    recognition inference itself runs on the ESP32.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figure>
+            <a href="assets/device.jpeg">
+              <img
+                alt="Physical prototype with the ESP32, relay, INA226, indicator LEDs, and LD2450 radar"
+                loading="lazy"
+                src="assets/device.jpeg"
+                style="width:auto;max-width:100%;max-height:560px;margin-inline:auto;display:block"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 1. Physical prototype.</strong>
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="assets/wiring.png">
+              <img
+                alt="ESP32, radar power control, INA226 branch measurement, and indicator LED wiring"
+                loading="lazy"
+                src="assets/wiring.png"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 2. Circuit wiring.</strong>
+            </figcaption>
+          </figure>
+          <figure class="compact">
+            <img
+              alt="Experimental room layout showing the bed and fixed sensor positions"
+              loading="lazy"
+              src="assets/room_layout.png"
+            >
+            <figcaption>
+              <strong>Figure 3. Room layout.</strong>
+            </figcaption>
+          </figure>
+          <figure class="compact">
+            <img
+              alt="Radar mounting orientation toward the bed sensing area"
+              loading="lazy"
+              src="assets/radar-facing.png"
+            >
+            <figcaption>
+              <strong>Figure 4. Radar facing the sensing area with the arrow pointing upward.</strong>
+            </figcaption>
+          </figure>
+          <h3>Development Process</h3>
+          <p>
+            Rather than deriving the final controller directly from a confidence threshold, this project was
+            developed through multiple stages, each stage addressing distinct questions, gradually revealing
+            why classification accuracy alone is insufficient.
+          </p>
+          <h3>1. Establishing a Fusion Baseline through Single-Sensor Comparisons</h3>
+          <p>
+            The initial experiments examined how much recognition information Wi-Fi CSI and radar could each
+            provide. Using 450 two-second windows, CSI-only, radar-only, and fusion classifiers were
+            evaluated with five-fold GroupKFold cross-validation grouped by experimental round. Fusion
+            outperformed the individual sensors and became the reference for later selective radar
+            activation.
+          </p>
+          <p>
+            This stage also showed that radar-reported targets were not necessarily on the bed, for example
+            because of wall reflections, and that SITTING and LYING could still be confused. The system
+            therefore filtered radar targets using a bed region of interest (ROI), then constructed
+            classification features from their position and motion information. See <a
+            href="#fig-early-comparison">Figure 7</a> and <a href="#fig-early-radar">Figure 8</a> for the
+            early comparison.
+          </p>
+          <details>
+            <summary>Inspect Early Signal Observations and the Original Radar ROI</summary>
+            <figure id="fig-historical-signals">
+              <span class="evidence-kind">
+                Early physical signal observations · not final recognition evaluation
+              </span>
+              <a href="assets/evidence/historical_stage_comparison.svg">
+                <img
+                  alt="Early CSI amplitude, rolling variance, and in-ROI radar distance aligned to each observation start"
+                  loading="lazy"
+                  src="assets/evidence/historical_stage_comparison.svg"
+                >
+              </a>
+              <figcaption>
+                <strong>Figure 5. Early signal observations across three states.</strong>
+              </figcaption>
+            </figure>
+            <figure id="fig-historical-roi">
+              <span class="evidence-kind">Early physical signal observations · original ROI</span>
+              <div aria-label="Early radar ROI plot; scroll horizontally to inspect three states" class="plot-scroll" role="region" tabindex="0">
+                <a href="assets/evidence/historical_radar_roi.svg">
+                  <img
+                    alt="Early radar positions across states, with green in-ROI and orange out-of-ROI targets"
+                    loading="lazy"
+                    src="assets/evidence/historical_radar_roi.svg"
+                  >
+                </a>
+              </div>
+              <figcaption>
+                <strong>Figure 6. Evidence supporting spatial filtering.</strong>
+              </figcaption>
+            </figure>
+          </details>
+          <h3>2. Deploying the Recognition Pipeline to the ESP32</h3>
+          <p>
+            Subsequent work aligned data processing with the ESP32’s two-second windows and built the final
+            models using separately collected training, validation, and test sessions. The final version
+            includes eight CSI features and nine radar features, for a total of 17 raw fusion inputs.
+          </p>
+          <p>
+            Candidate models were compared by tree count and maximum depth, selected by validation Macro-F1,
+            with fewer nodes preferred on ties. Both final forests use 16 trees with a maximum depth of 4;
+            deeper candidates did not improve validation scores. Model selection is shown in <a
+            href="#fig-validation-selection">Figure 9</a>. The trained models were exported as C++ for
+            inference on the ESP32, and the exports were checked by comparing host C++ and Python
+            predictions.
+          </p>
+          <h3>3. Using CSI Confidence to Decide When Radar Information Is Needed</h3>
+          <p>
+            The initial offline policy compared the CSI model’s highest class probability with a
+            confidence threshold. For example, 0.485 means a 48.5% threshold: below this value, the policy
+            used the recorded radar-fusion result for that window; at or above it, the policy used CSI
+            alone. Different thresholds were tried on validation data, and selected thresholds were then
+            evaluated on separate test data.
+          </p>
+          <p>
+            A higher threshold required greater CSI confidence, so more windows used radar fusion. This
+            simulation used already recorded radar data and did not include physical startup or tracking
+            recovery, so the percentage of windows using fusion does not represent radar ON time or
+            energy savings. See <a href="#fig-offline-budget">Figure 10</a>.
+          </p>
+          <h3>4. First Physical Policy: Request, Measure, and Switch Off</h3>
+          <p>
+            When the offline idea was transferred to hardware, the original policy requested radar
+            assistance when CSI confidence was low, CSI information was missing, or a periodic audit was
+            due. The controller switched the relay on, waited for radar warmup, and collected a usable
+            fusion window; after the minimum ON time, a fusion result could permit radar shutdown.
+          </p>
+          <p>
+            The original policy had no confirmation cache, so recognition while the radar was off relied on
+            CSI or remained pending. Although experiments measured lower branch power, recognition was
+            insufficient, motivating a revision that addressed both when to activate the sensor and how long
+            previous information could remain useful.
+          </p>
+          <h3>5. Revised Policy: Confirm, Hold, and Refresh</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Control Choice</th>
+                  <th scope="col">Original Dynamic</th>
+                  <th scope="col">Revised Dynamic</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Radar-OFF output</th>
+                  <td>CSI or pending</td>
+                  <td>A retained, valid fusion confirmation</td>
+                </tr>
+                <tr>
+                  <th scope="row">Confirmation retention</th>
+                  <td>No confirmation cache</td>
+                  <td>Two consecutive agreeing fusion windows</td>
+                </tr>
+                <tr>
+                  <th scope="row">Request logic</th>
+                  <td>CSI confidence and periodic audits</td>
+                  <td>Confirmation availability, information age, CSI change, and periodic audits</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The final controller requests radar assistance when no usable confirmation is available, CSI
+            changes, CSI is missing, a refresh is needed, or a periodic audit is due. After two consecutive
+            fusion windows agree, the confirmation is retained and published while the radar is off. A
+            refresh is requested after eight seconds, and the confirmation expires after twelve seconds;
+            repeated CSI changes can invalidate it earlier.
+          </p>
+          <p>
+            CSI change is measured against the CSI at confirmation by comparing probability total-variation
+            distance (0.5 × the sum of absolute differences across class probabilities), relative
+            mean-amplitude change, and absolute mean-RSSI change. The cache is invalidated if any test
+            reaches its configured threshold in two consecutive windows.
+          </p>
+          <p>
+            Minimum OFF and ON times are three seconds each, maximum ON time is ten seconds, and the
+            periodic audit interval is thirty seconds. If neither a valid confirmation nor a fresh fusion
+            result is available (for example, when the previous confirmation has expired and the
+            restarted radar is still accumulating enough measurements), the system outputs RADAR_PENDING
+          </p>
+        </section>
+
+        <section aria-labelledby="evaluation-title" id="evaluation">
+          <h2 id="evaluation-title">Evaluation Steps</h2>
+          <p>
+            The evaluation proceeded in stages according to the development questions. Early
+            cross-validation compared sensing methods, independent sessions were used to select the final
+            models, offline simulation and replay supported controller development, and physical
+            measurements finally compared recognition and power.
+          </p>
+          <h3>Step 1: Compare Single-Sensor and Fusion Recognition</h3>
+          <p>
+            Using the early recordings, compare CSI-only, radar-only, and fusion models through
+            cross-validation grouped by experimental round. This step examines whether the sensing
+            information is complementary and which postures are easily confused.
+          </p>
+          <h3>Step 2: Select and Deploy Embedded Models</h3>
+          <p>
+            Collect separate training, validation, and test data, select a suitable Random Forest based on
+            validation performance, and evaluate recognition on the held-out test data. Export the selected
+            models as C++, verify that their predictions match Python, and deploy them to the ESP32.
+          </p>
+          <h3>Step 3: Explore Offline Radar Request Policies</h3>
+          <p>
+            Select CSI confidence thresholds on validation data, then compare radar request fractions and
+            recognition performance on test data. This step uses recorded radar information to explore
+            control strategies and does not yet include physical startup time or power consumption.
+          </p>
+          <h3>Step 4: Check Radar Power Switching and Communication Recovery</h3>
+          <p>
+            Repeatedly switch radar power off and on, measuring the time until complete UART frames resume.
+            This confirms communication recovery after switching, but does not establish that target
+            tracking or posture recognition is ready.
+          </p>
+          <h3>Step 5: Examine the Revised Controller through Replay</h3>
+          <p>
+            Reuse the Always On recording to simulate confirmation caching, CSI change detection, and timed
+            refreshes. Observe recognition and the simulated radar ON fraction as a development reference
+            before physical testing.
+          </p>
+          <h3>Step 6: Compare Physical Policies</h3>
+          <p>
+            Compare Always On, original Dynamic, and revised Dynamic under the same room, user, model, and
+            schedule, with one session of three rounds for each policy. Each round observes EMPTY, SITTING,
+            and LYING in sequence while recording predictions, radar power state, and branch power.
+          </p>
+          <h3>Step 7: Analyze Overall Performance and Failure Cases</h3>
+          <p>
+            Compare accuracy, per-state recall, output coverage, mean branch power, and radar ON fraction to
+            assess the recognition–power tradeoff. Then inspect confusion matrices and per-round results for
+            remaining problems such as LYING confusion and pending outputs.
+          </p>
+        </section>
+
+        <section aria-labelledby="results-title" id="results">
+          <h2 id="results-title">Main Results</h2>
+          <h3>1. Early Comparisons Supported Feature Fusion</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Early grouped cross-validation, 450 windows</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Accuracy</th>
+                  <th scope="col">Macro-F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">CSI-only</th>
+                  <td>52.0%</td>
+                  <td>0.505</td>
+                </tr>
+                <tr>
+                  <th scope="row">Radar-only</th>
+                  <td>74.0%</td>
+                  <td>0.729</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fusion</th>
+                  <td>78.4%</td>
+                  <td>0.782</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Fusion improved accuracy by approximately 26.4 percentage points over CSI-only and 4.4
+            percentage points over radar-only, supporting the use of radar as supplementary information.
+            These are cross-validation results from the early dataset, not final-model test results, and
+            include no physical power measurements.
+          </p>
+          <figure class="compact" id="fig-early-comparison">
+            <span class="evidence-kind">Early offline cross-validation</span>
+            <a href="assets/evidence/Grouped_CV_model_comparison.svg">
+              <img
+                alt="Early CSI-only, radar-only, and fusion accuracy and Macro-F1; fusion accuracy is 78.4%"
+                loading="lazy"
+                src="assets/evidence/Grouped_CV_model_comparison.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 7. Fusion improved early recognition performance.</strong>
+            </figcaption>
+          </figure>
+          <figure class="compact" id="fig-early-radar">
+            <span class="evidence-kind">Early offline cross-validation (radar-only recognition)</span>
+            <a href="assets/evidence/Grouped_CV_radar_only_confusion.svg">
+              <img
+                alt="Early radar-only confusion matrix showing LYING and SITTING confusion"
+                loading="lazy"
+                src="assets/evidence/Grouped_CV_radar_only_confusion.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 8. Radar alone still confused postures.</strong>
+            </figcaption>
+          </figure>
+          <h3>2. Compact Forests Were Selected Using Validation Data</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Candidate validation Macro-F1, 409 validation windows</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Trees / maximum depth</th>
+                  <th scope="col">CSI</th>
+                  <th scope="col">Fusion</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">8／3</th>
+                  <td>0.617</td>
+                  <td>0.917</td>
+                </tr>
+                <tr>
+                  <th scope="row">8／4</th>
+                  <td>0.640</td>
+                  <td>0.936</td>
+                </tr>
+                <tr class="highlight">
+                  <th scope="row">16/4 (selected)</th>
+                  <td>0.661</td>
+                  <td>0.948</td>
+                </tr>
+                <tr>
+                  <th scope="row">16／5</th>
+                  <td>0.651</td>
+                  <td>0.936</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figure id="fig-validation-selection">
+            <span class="evidence-kind">Model selection</span>
+            <a href="assets/evidence/validation_model_selection.svg">
+              <img
+                alt="Validation Macro-F1 across tree counts and depths; both models score highest at 16 trees and depth 4"
+                loading="lazy"
+                src="assets/evidence/validation_model_selection.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 9. Increasing depth did not consistently improve validation performance.</strong>
+            </figcaption>
+          </figure>
+          <p>
+            Among the evaluated candidates, 16 trees with a maximum depth of 4 achieved the highest
+            validation Macro-F1 for both the CSI and fusion models. Increasing the depth to 5 did not
+            improve either score, so this configuration was selected for ESP32 deployment and subsequent
+            sensing experiments.
+          </p>
+          <h3>3. Higher Confidence Thresholds Used More Radar Information</h3>
+          <p>
+            The CSI confidence threshold is compared with the highest class probability predicted by the
+            CSI model. For example, 0.485 means a 48.5% threshold: if the highest probability is below
+            48.5%, the offline policy uses the recorded radar-fusion result; otherwise, it uses CSI alone.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>Offline test results with different CSI confidence thresholds</caption>
+              <thead>
+                <tr>
+                  <th scope="col">CSI confidence threshold</th>
+                  <th scope="col">Windows using radar fusion</th>
+                  <th scope="col">Test accuracy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">0.485 (48.5%)</th>
+                  <td>15.4%</td>
+                  <td>65.3%</td>
+                </tr>
+                <tr>
+                  <th scope="row">0.615 (61.5%)</th>
+                  <td>38.2%</td>
+                  <td>76.2%</td>
+                </tr>
+                <tr>
+                  <th scope="row">0.815 (81.5%)</th>
+                  <td>93.8%</td>
+                  <td>90.8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            A higher threshold requires greater CSI confidence before accepting a CSI-only prediction,
+            so more windows use radar fusion. In this offline test, this increased accuracy, but the
+            percentages describe data selection rather than physical radar ON time or energy savings.
+          </p>
+          <figure class="compact" id="fig-offline-budget">
+            <span class="evidence-kind">Offline per-window simulation</span>
+            <a href="assets/evidence/offline_dynamic_tradeoff.svg">
+              <img
+                alt="Offline radar request fraction versus Macro-F1, with a validation sweep and test policy points"
+                loading="lazy"
+                src="assets/evidence/offline_dynamic_tradeoff.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 10. More recorded radar information generally improved offline recognition.</strong>
+            </figcaption>
+          </figure>
+          <h3>4. Communication Recovery</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Two separate hardware checks, five power cycles each</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Check</th>
+                  <th scope="col">Mean first-frame time</th>
+                  <th scope="col">First-frame range</th>
+                  <th scope="col">Mean third-frame time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Communication-only check</th>
+                  <td>913.2 ms</td>
+                  <td>912–915 ms</td>
+                  <td>1090.8 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">INA226 and relay</th>
+                  <td>932.0 ms</td>
+                  <td>912–1004 ms</td>
+                  <td>1108.8 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figure id="fig-recovery">
+            <span class="evidence-kind">Separate hardware checks</span>
+            <a href="results/final/communication_recovery.svg">
+              <img
+                alt="First- and third-frame recovery times over two sets of five radar power cycles"
+                loading="lazy"
+                src="results/final/communication_recovery.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 11. The first UART frame resumed about 0.9 seconds after power-on.</strong>
+            </figcaption>
+          </figure>
+          <h3>5. Physical Evaluation: Power–Recognition Tradeoff</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Physical results (pending counts as error)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Policy</th>
+                  <th scope="col">Correct / scored windows</th>
+                  <th scope="col">Accuracy</th>
+                  <th scope="col">Macro-F1</th>
+                  <th scope="col">Mean power</th>
+                  <th scope="col">Energy</th>
+                  <th scope="col">Radar commanded ON</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Always On</th>
+                  <td>107／124</td>
+                  <td>86.3%</td>
+                  <td>0.856</td>
+                  <td>0.962 W</td>
+                  <td>379.86 J</td>
+                  <td>100.0%</td>
+                </tr>
+                <tr>
+                  <th scope="row">Original Dynamic</th>
+                  <td>33／124</td>
+                  <td>26.6%</td>
+                  <td>0.219</td>
+                  <td>0.206 W</td>
+                  <td>81.37 J</td>
+                  <td>21.0%</td>
+                </tr>
+                <tr class="highlight">
+                  <th scope="row">Revised Dynamic</th>
+                  <td>91／125</td>
+                  <td>72.8%</td>
+                  <td>0.771</td>
+                  <td>0.466 W</td>
+                  <td>184.05 J</td>
+                  <td>48.3%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Original Dynamic reduced mean branch power to 0.206 W but achieved only 26.6% accuracy, so low
+            power alone cannot be considered a success. Using the same model and two-second features, the
+            revision improved accuracy by 46.2 percentage points while increasing mean power to 0.466 W.
+            This compares complete controllers and does not isolate the effects of confirmation caching, CSI
+            change detection, or refresh settings.
+          </p>
+          <p>
+            Compared with Always On, the revision reduced measured mean branch power by
+            <strong>51.5%</strong>, with an accuracy decrease of <strong>13.5 percentage points</strong>.
+            The results demonstrate a measurable power–recognition tradeoff, but do not achieve the goal of
+            maintaining Always On accuracy.
+          </p>
+          <figure id="fig-tradeoff">
+            <span class="evidence-kind">Physical measurements</span>
+            <a href="results/final/measured_tradeoff.svg">
+              <img
+                alt="Physical accuracy, mean branch power, and radar ON fraction for Always On, original Dynamic, and revised Dynamic"
+                loading="lazy"
+                src="results/final/measured_tradeoff.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 12. Compared with original Dynamic, the revised controller improved recognition
+              at higher power.</strong>
+            </figcaption>
+          </figure>
+          <figure id="fig-power">
+            <span class="evidence-kind">Physical power measurements</span>
+            <a href="results/final/branch_power_trace.svg">
+              <img
+                alt="Branch-power timelines for three policies, showing different switching patterns for the Dynamic controllers"
+                loading="lazy"
+                src="results/final/branch_power_trace.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 13. Power traces show physical switching behavior.</strong>
+            </figcaption>
+          </figure>
+          <h3>6. Replay and Physical Results</h3>
+          <div class="table-wrap">
+            <table>
+              <caption>Replay and physical results from different recordings and conditions</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Evidence type</th>
+                  <th scope="col">Accuracy</th>
+                  <th scope="col">Radar commanded ON</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Counterfactual feature replay</th>
+                  <td>78.2%</td>
+                  <td>48.0% (simulated)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Revised physical session</th>
+                  <td>72.8%</td>
+                  <td>48.3% (measured command state)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figure id="fig-replay-comparison">
+            <span class="evidence-kind">
+              Replay and physical comparison (separate recordings)
+            </span>
+            <a href="assets/evidence/dynamic_replay_comparison.svg">
+              <img
+                alt="Replay accuracy 78.2% and simulated radar ON fraction 48.0%; revised physical accuracy 72.8% and command ON fraction 48.3%"
+                loading="lazy"
+                src="assets/evidence/dynamic_replay_comparison.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 14. Replay guided controller development; physical testing quantified its
+              actual performance.</strong>
+            </figcaption>
+          </figure>
+          <h3>7. Per-State Recognition and Remaining Errors</h3>
+          <p>
+            Final-output coverage (the percentage of windows with a final prediction) was 100.0% for
+            Always On, 82.3% for original Dynamic, and 85.6% for revised Dynamic. The revision had 18/125
+            pending windows; its conditional accuracy among final
+            outputs was 91/107 = 85.0%, but the primary result must remain <strong>91／125 = 72.8%</strong>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>Per-state recall; pending counts as error</caption>
+              <thead>
+                <tr>
+                  <th scope="col">State</th>
+                  <th scope="col">Always On</th>
+                  <th scope="col">Original Dynamic</th>
+                  <th scope="col">Revised Dynamic</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">EMPTY</th>
+                  <td>42／42 · 100.0%</td>
+                  <td>5／42 · 11.9%</td>
+                  <td>40／42 · 95.2%</td>
+                </tr>
+                <tr>
+                  <th scope="row">SITTING</th>
+                  <td>41／42 · 97.6%</td>
+                  <td>27／42 · 64.3%</td>
+                  <td>31／43 · 72.1%</td>
+                </tr>
+                <tr>
+                  <th scope="row">LYING</th>
+                  <td>24／40 · 60.0%</td>
+                  <td>1／40 · 2.5%</td>
+                  <td>20／40 · 50.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figure id="fig-recall">
+            <span class="evidence-kind">Physical recognition (pending counts as error)</span>
+            <a href="results/final/per_state_recognition.svg">
+              <img
+                alt="Per-state recall for three policies; LYING recall is 60% for Always On and 50% for revised Dynamic"
+                loading="lazy"
+                src="results/final/per_state_recognition.svg"
+              >
+            </a>
+            <figcaption>
+              <strong>Figure 15. Revised Dynamic improved recall across all three states compared with
+              the original controller.</strong>
+            </figcaption>
+          </figure>
+          <figure id="fig-confusion">
+            <span class="evidence-kind">Physical recognition </span>
+            <div aria-label="Physical confusion matrices; scroll horizontally to inspect all three policies" class="plot-scroll" role="region" tabindex="0">
+              <a href="results/final/measured_confusion.svg">
+                <img
+                  alt="Physical confusion matrices with pending columns, separating incorrect postures from missing final decisions"
+                  loading="lazy"
+                  src="results/final/measured_confusion.svg"
+                >
+              </a>
+            </div>
+            <figcaption>
+              <strong>Figure 16. LYING was often mistaken for SITTING, while pending outputs reduced
+              recognition coverage.</strong>
+            </figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="discussion-title" id="discussion">
+          <h2 id="discussion-title">What Worked and What Did Not</h2>
+          <h3>Worked</h3>
+          <ul>
+            <li>
+              Implemented feature extraction, model inference, and power control of radar on the ESP32,
+              integrating the classification model into a functional physical prototype.
+            </li>
+            <li>
+              The relay is capable of switching the radar's power supply, and power-cycling tests have
+              demonstrated that the radar can resume communication after being powered back on.
+            </li>
+            <li>
+              The final Dynamic sensing strategy reduced measured radar-plus-relay branch power by 51.5%,
+              with a 13.5 percentage-point decrease in accuracy, demonstrating a tradeoff between power
+              consumption and recognition performance.
+            </li>
+          </ul>
+          <h3>Did Not</h3>
+          <ul>
+            <li>
+              Dynamic accuracy was 13.5 percentage points lower than Always On, falling short of the goal of
+              maintaining recognition accuracy while reducing power consumption. Some windows remained
+              pending without a final prediction, and LYING recognition particularly needs improvement.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="limitations-title" id="limitations">
+          <h2 id="limitations-title">Limitations</h2>
+          <ul>
+            <li>
+              The experiments involved only one room and one participant. The results therefore cannot yet
+              be generalized to different users, rooms, or bed configurations.
+            </li>
+            <li>Consecutive windows are correlated and should not be treated as fully independent trials.</li>
+            <li>
+              Reproducing the physical experiment in a new environment requires collecting new training data
+              and retraining the models.
+            </li>
+            <li>
+              Power measurements covered only the radar-plus-relay branch and therefore reflect power
+              differences within that branch. Future measurements must include the entire system to
+              determine overall energy savings.
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="conclusion-title" id="conclusion">
+          <h2 id="conclusion-title">Conclusion</h2>
+          <p>
+            This project implemented a prototype that combines Wi-Fi CSI, a selectively powered radar, and
+            on-device recognition on an ESP32.
+          </p>
+          <p>
+            Physical experiments evaluated the effect of selective radar operation and showed that the final
+            Dynamic strategy reduced the measured average power of the radar-plus-relay branch, but also reduced
+            recognition accuracy and output coverage. These results demonstrate a measurable tradeoff
+            between power consumption and recognition performance.
+          </p>
+          <p>
+            However, the system has not yet achieved lower power consumption while maintaining recognition
+            performance of Always On, especially for LYING, and the power consumption of the whole system
+            has not yet been measured.
+          </p>
+          <p>
+            Therefore, future work will focus on improving LYING recognition and the radar control strategy,
+            measuring whole-system power consumption, and evaluating reliability through repeated
+            experiments with different users and environments.
+          </p>
+        </section>
+
+        <section aria-labelledby="artifacts-title" id="artifacts">
+          <h2 id="artifacts-title">Reproduce and inspect the evidence</h2>
+          <p>
+            The bundled evidence archive contains 39 selected inputs, with source hashes and a
+            result-to-input mapping. Reproducing the reported analyses needs no connected hardware, Wi-Fi
+            credentials, paid service, GPU, or external dataset download.
+          </p>
+          <pre><code>git clone https://github.com/Eggy99367/Uncertainty-Active-Sensing.git
 cd Uncertainty-Active-Sensing
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r host/requirements-notebook.txt
+python3 -m ipykernel install --sys-prefix --name uas --display-name "UAS (.venv)"
 python3 -m jupyterlab notebooks/project_figures.ipynb</code></pre>
-  <p>Select the new environment’s kernel and run all cells in order. The tested environment is macOS with Python 3.13.9. Expected outputs are 17 figure previews and result tables under <code>results/notebook/</code>, usually in about 10–30 seconds after dependencies are installed. Run All does not capture hardware data, upload firmware, or retrain models.</p>
-  <div class="table-wrap"><table>
-    <caption>Repository artifacts and entry points</caption>
-    <thead><tr><th scope="col">Artifact</th><th scope="col">Contents</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><a href="docs/reproduction.md">Reproduction guide</a></th><td>Installation, wiring, collection, training, build/upload commands, evaluation definitions, and known gaps.</td></tr>
-      <tr><th scope="row"><a href="results/final/evidence.zip">Evidence archive (ZIP)</a></th><td>Selected recordings, prepared features, model evaluation inputs, and successful hardware-cycle traces. Full raw CSI/IQ recordings are omitted for size.</td></tr>
-      <tr><th scope="row"><a href="results/final/evidence_manifest.json">Evidence manifest</a></th><td>Input provenance and SHA-256 hashes.</td></tr>
-      <tr><th scope="row"><a href="results/final/README.md">Detailed experimental results</a></th><td>Published tables, definitions, figures, and additional failure analysis.</td></tr>
-      <tr><th scope="row"><a href="results/final/summary.json">Machine-readable summary</a></th><td>Physical sessions, offline test, and communication checks.</td></tr>
-      <tr><th scope="row"><a href="notebooks/project_figures.ipynb">Analysis notebook</a></th><td>All plotting implementations, historical analysis, final figures, and evidence checks. Physical, offline, and replay results are labeled separately.</td></tr>
-      <tr><th scope="row"><a href="firmware/include/generated/model_config.h">Model configuration</a></th><td>Deployed model ID, feature version, ROI, and confidence threshold. Session splits and C++ verification are preserved in the evidence archive. <a href="https://github.com/Eggy99367/Uncertainty-Active-Sensing/tree/main/firmware/include/generated">Exported model headers</a>.</td></tr>
-      <tr><th scope="row"><a href="host/run_sensing.py">Host workflow</a></th><td>Collection, preparation, training, build, and upload entry point. <a href="firmware/src/main.cpp">ESP32 implementation</a>.</td></tr>
-      <tr><th scope="row"><a href="https://youtu.be/TXXRg74GzHQ">Video demonstration</a></th><td>Illustrates one execution and LED behavior; it does not replace quantitative evaluation.</td></tr>
-    </tbody>
-  </table></div>
-</section>
-<section id="presentations" aria-labelledby="presentations-title">
-  <h2 id="presentations-title">Presentations and checkpoint archive</h2>
-  <p>The <a href="docs/midterm-report.html">archived midterm webpage</a> preserves the earlier preliminary study and plans.</p>
-  <div class="table-wrap"><table>
-    <caption>Presentation downloads and submission status</caption>
-    <thead><tr><th scope="col">Presentation</th><th scope="col">Files and editable deck</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Midterm checkpoint<br><time datetime="2026-11-10">November 10, 2026</time></th><td><a href="docs/midterm-checkpoint.pdf">Midterm checkpoint — November 10, 2026 (PDF)</a><br><a href="docs/midterm-checkpoint.pptx">Midterm checkpoint — November 10, 2026 (PPTX source)</a><br><a href="https://docs.google.com/presentation/d/1AIQOZ8h18QVi5dNpTS-bUumerZqz1pCkSszEg5xcl6A/edit?usp=sharing">Midterm checkpoint — November 10, 2026 (Google Slides)</a></td></tr>
-      <tr><th scope="row">Final presentation<br><time datetime="2026-12-10">December 10, 2026</time></th><td><a href="docs/final-presentation.pdf">Final presentation slides (PDF)</a></td></tr>
-    </tbody>
-  </table></div>
-</section>
-<section id="references" aria-labelledby="references-title">
-  <h2 id="references-title">References and software credits</h2>
-  <ol>
-    <li>Espressif Systems. <a href="https://github.com/espressif/esp-csi">ESP-CSI: Wi-Fi CSI sensing applications</a>. Related sensing foundation.</li>
-    <li>Leo Breiman. <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf">Random Forests</a>. <em>Machine Learning</em>, 45, 5–32, 2001. Classifier foundation.</li>
-    <li>Espressif Systems. <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-driver/wifi-vendor-features.html#wi-fi-channel-state-information">ESP32 Wi-Fi CSI documentation</a>; <a href="https://github.com/espressif/arduino-esp32">Arduino core for ESP32</a>. Acquisition and embedded runtime.</li>
-    <li>Texas Instruments. <a href="https://www.ti.com/lit/ds/symlink/ina226.pdf">INA226 datasheet</a>. Branch measurement hardware.</li>
-    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/ensemble.html#forest">Forest ensembles documentation</a>. Host model training.</li>
-    <li><a href="https://github.com/marian-craciunescu/ESP32Ping">ESP32Ping</a> and <a href="https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html">PlatformIO Core</a>. Network traffic and firmware tooling.</li>
-  </ol>
-  <p>Host analysis also uses NumPy, pandas, joblib, pyserial, Matplotlib, and Jupyter. Tested toolchain versions and dependency files are linked in the <a href="docs/reproduction.md#tested-environment-and-requirements">reproduction guide</a>.</p>
-</section>
-</article>
-</main>
-<footer>Project 07 · Vincent Chen · Final report · <a href="https://github.com/Eggy99367/Uncertainty-Active-Sensing">Uncertainty-Active-Sensing repository</a></footer>
-</body>
+          <p>
+            Run all cells in the Notebook and final comparison tables will be written to
+            <code>results/notebook/</code>, with final comparison tables in <code>results/notebook/final/</code>. Execution usually takes about 10–30 seconds after
+            dependencies are installed.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>Repository artifacts and entry points</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Artifact</th>
+                  <th scope="col">Contents</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><a href="docs/reproduction.md">Reproduction guide</a></th>
+                  <td>
+                    Installation, wiring, collection, training, build/upload commands, evaluation
+                    definitions, and known gaps.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="results/final/evidence.zip">Evidence archive (ZIP)</a></th>
+                  <td>
+                    Selected recordings, prepared features, model evaluation inputs, and successful
+                    hardware-cycle traces. Full raw CSI/IQ recordings are omitted for size.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="results/final/evidence_manifest.json">Evidence manifest</a></th>
+                  <td>Input provenance and SHA-256 hashes.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="results/final/README.md">Detailed experimental results</a></th>
+                  <td>Published tables, definitions, figures, and additional failure analysis.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="results/final/summary.json">Machine-readable summary</a></th>
+                  <td>Physical sessions, offline test, and communication checks.</td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="notebooks/project_figures.ipynb">Analysis notebook</a></th>
+                  <td>
+                    All plotting implementations, historical analysis, final figures, and evidence checks.
+                    Physical, offline, and replay results are labeled separately.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="firmware/include/generated/model_config.h">Model configuration</a>
+                  </th>
+                  <td>
+                    Deployed model ID, feature version, ROI, and confidence threshold. Session splits and
+                    C++ verification are preserved in the evidence archive. <a
+                    href="https://github.com/Eggy99367/Uncertainty-Active-Sensing/tree/main/firmware/include/generated">Exported
+                    model headers</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="host/run_sensing.py">Host workflow</a></th>
+                  <td>
+                    Collection, preparation, training, build, and upload entry point. <a
+                    href="firmware/src/main.cpp">ESP32 implementation</a>.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><a href="https://youtu.be/TXXRg74GzHQ">Video demonstration</a></th>
+                  <td>
+                    Illustrates one execution and LED behavior; it does not replace quantitative evaluation.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="presentations-title" id="presentations">
+          <h2 id="presentations-title">Presentation Slides</h2>
+          <p>
+            The <a href="docs/midterm-report.html">archived midterm webpage</a> preserves the earlier
+            preliminary study and plans.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>Presentation downloads and submission status</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Presentation</th>
+                  <th scope="col">Files and editable deck</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    Midterm checkpoint<br/><time datetime="2026-11-10">November 10, 2026</time>
+                  </th>
+                  <td>
+                    <a href="docs/midterm-checkpoint.pdf">Midterm checkpoint — November 10, 2026
+                    (PDF)</a><br/><a href="docs/midterm-checkpoint.pptx">Midterm checkpoint — November 10,
+                    2026 (PPTX source)</a><br/><a
+                    href="https://docs.google.com/presentation/d/1AIQOZ8h18QVi5dNpTS-bUumerZqz1pCkSszEg5xcl6A/edit?usp=sharing">Midterm
+                    checkpoint — November 10, 2026 (Google Slides)</a>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    Final presentation<br/><time datetime="2026-12-10">December 10, 2026</time>
+                  </th>
+                  <td><a href="docs/final-presentation.pdf">Final presentation slides (PDF)</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="references-title" id="references">
+          <h2 id="references-title">References</h2>
+          <ol>
+            <li>
+              Espressif Systems. <a href="https://github.com/espressif/esp-csi">ESP-CSI: Wi-Fi CSI Sensing
+              Applications</a>. GitHub repository.
+            </li>
+            <li>
+              eric-rolph. <a
+              href="https://github.com/eric-rolph/esp32-radar-tracker">esp32-radar-tracker</a>. GitHub
+              repository.
+            </li>
+          </ol>
+        </section>
+      </article>
+    </main>
+    <footer>
+      Project 07 · Vincent Chen · Final report ·
+      <a href="https://github.com/Eggy99367/Uncertainty-Active-Sensing">
+        Uncertainty-Active-Sensing repository
+      </a>
+    </footer>
+  </body>
 </html>
